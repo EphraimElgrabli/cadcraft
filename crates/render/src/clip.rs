@@ -411,7 +411,8 @@ impl PolyClip {
     }
     fn band(&self, y: f64) -> usize {
         let k = (y - self.bounds.min.y) / self.band_h;
-        if k.is_finite() && k > 0.0 { (k as usize).min(BANDS - 1) } else { 0 }
+        // An overflow to +inf saturates to the last band, so a huge y is not taken for band 0.
+        if k > 0.0 { (k as usize).min(BANDS - 1) } else { 0 }
     }
     fn edge(&self, i: u32) -> Option<(Vec2, Vec2)> {
         let i = i as usize;

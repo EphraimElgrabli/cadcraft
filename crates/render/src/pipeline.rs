@@ -261,8 +261,8 @@ pub(crate) fn with_point_view(d: &Drawing, space: &Space, opts: &Options) -> Opt
     o
 }
 
-/// Loose entity lists shorter than this, with no block reference, multileader or dimension (whose
-/// blocks expand to many objects), look layers up by scanning rather than building an index.
+/// Loose entity lists shorter than this, with no block reference and no multileader or dimension
+/// drawn from a block (which expands to many objects), look layers up by scanning rather than building an index.
 const SMALL_LIST: usize = 64;
 
 /// Build the display list for a set of loose entities (previews, rubber bands).
@@ -288,8 +288,12 @@ pub fn build_entities_in_viewport<'a, I: IntoIterator<Item = &'a Entity>>(d: &Dr
         opts
     };
     let layers = if ents.len() < SMALL_LIST
-        && !ents.iter().any(|e| matches!(e.kind, EntityKind::Insert(_) | EntityKind::MLeader(_) | EntityKind::Dimension(_)))
-    {
+        && !ents.iter().any(|e| match &e.kind {
+            EntityKind::Insert(_) => true,
+            EntityKind::MLeader(m) => m.block.is_some(),
+            EntityKind::Dimension(dm) => dm.block.is_some(),
+            _ => false,
+        }) {
         LayerIndex::linear()
     } else {
         LayerIndex::new(d)
