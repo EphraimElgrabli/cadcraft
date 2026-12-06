@@ -198,17 +198,18 @@ fn found(s: &Session, p: &Value, o: &Options) -> Result<Vec<Found>> {
         // The constants this row copies (those its own attributes do not override), from the lengths.
         let first_of_block = !const_sizes.contains_key(&block);
         let consts_sizes = const_sizes.entry(block.clone()).or_insert_with(|| {
-            d.block(&ins.block).map_or_else(Vec::new, |b| {
-                b.entities
-                    .iter()
-                    .filter_map(|e| match &e.kind {
-                        EntityKind::AttDef(a) if a.constant && selected.iter().any(|t| t == &a.tag.to_ascii_uppercase()) => {
-                            Some((a.tag.to_ascii_uppercase(), a.tag.len() + a.text.value.len()))
-                        }
-                        _ => None,
-                    })
-                    .collect()
-            })
+            // As `constants` copies them: the first definition of each tag.
+            let mut v: Vec<(String, usize)> = Vec::new();
+            for e in d.block(&ins.block).map(|b| b.entities.iter()).into_iter().flatten() {
+                if let EntityKind::AttDef(a) = &e.kind
+                    && a.constant
+                    && selected.iter().any(|t| t == &a.tag.to_ascii_uppercase())
+                    && !v.iter().any(|(t, _)| t.eq_ignore_ascii_case(&a.tag))
+                {
+                    v.push((a.tag.to_ascii_uppercase(), a.tag.len() + a.text.value.len()));
+                }
+            }
+            v
         });
         if first_of_block {
             // The per-block cache of constants is one more copy of them, made once.
