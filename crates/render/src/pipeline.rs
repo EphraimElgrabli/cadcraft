@@ -2,8 +2,8 @@ use super::display::{DisplayList, Kind, NO_LAYER, PlotText, VIEWPORT_CONTENT};
 use super::draw::entity;
 use super::viewports::{MAX_VIEWPORTS, viewport};
 use super::{
-    Bounds2, Builder, Color, Ctx, Drawing, Entity, EntityKind, Fade, Handle, LayerIndex, Lineweight, MAX_DASH_ELEMENTS, MAX_DISPLAY_POINTS, MAX_DISPLAY_PRIMS,
-    Mat3, Space, Vec2, paper, pen, plotstyle, point,
+    Bounds2, Builder, Color, Ctx, Drawing, Entity, EntityKind, Fade, Handle, LayerIndex, Lineweight, MAX_DASH_ELEMENTS, MAX_DISPLAY_POINTS,
+    MAX_DISPLAY_PRIMS, Mat3, Space, Vec2, paper, pen, plotstyle, point,
 };
 
 /// Build options.
@@ -287,7 +287,9 @@ pub fn build_entities_in_viewport<'a, I: IntoIterator<Item = &'a Entity>>(d: &Dr
     } else {
         opts
     };
-    let layers = if ents.len() < SMALL_LIST && !ents.iter().any(|e| matches!(e.kind, EntityKind::Insert(_) | EntityKind::MLeader(_) | EntityKind::Dimension(_))) {
+    let layers = if ents.len() < SMALL_LIST
+        && !ents.iter().any(|e| matches!(e.kind, EntityKind::Insert(_) | EntityKind::MLeader(_) | EntityKind::Dimension(_)))
+    {
         LayerIndex::linear()
     } else {
         LayerIndex::new(d)
